@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fortune Tiger - Cassino Completo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --ouro: #FFD700; --ouro-escuro: #B8860B; --escarlate: #DC143C;
+            --laranja: #FF8C00; --verde: #00C853; --bg-dark: #121212;
+            --card-bg: rgba(0, 0, 0, 0.7); --app-width: 420px;
+        }
+
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; padding: 0; background-color: #050505; font-family: 'Roboto', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; transition: background 0.3s;}
+        
+        #layout-toggle { position: fixed; top: 15px; right: 15px; z-index: 1000; background: rgba(0,0,0,0.8); color: var(--ouro); border: 2px solid var(--ouro); padding: 8px 15px; border-radius: 20px; cursor: pointer; font-family: 'Poppins', sans-serif; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.5); transition: 0.3s; display: flex; align-items: center; gap: 8px; }
+        #layout-toggle:hover { background: var(--ouro); color: #000; }
+
+        #login-screen, #app-container { width: 100%; max-width: var(--app-width); height: 100vh; max-height: 850px; position: relative; overflow: hidden; box-shadow: 0 0 50px rgba(255, 140, 0, 0.3); transition: 0.3s all ease-in-out; }
+        #login-screen { background: linear-gradient(135deg, #1a0000, #4a0000); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; z-index: 200; }
+        #app-container { background: linear-gradient(135deg, var(--laranja), #ff2a00); display: none; flex-direction: column; }
+        
+        @media (min-width: 421px) { #login-screen, #app-container { height: 90vh; border-radius: 20px; border: 4px solid var(--ouro); } }
+
+        body.desktop-mode #login-screen, body.desktop-mode #app-container { max-width: 100vw; height: 100vh; border-radius: 0; border: none; max-height: none; }
+        body.desktop-mode main { display: flex; flex-direction: column; align-items: center; }
+        body.desktop-mode .view { width: 100%; max-width: 600px; }
+        body.desktop-mode header { padding: 15px 50px; }
+
+        .auth-box { background: var(--card-bg); padding: 30px 20px; border-radius: 15px; border: 2px solid var(--ouro); width: 100%; max-width: 350px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); animation: fadeIn 0.3s ease; }
+        .auth-box h1 { color: var(--ouro); font-family: 'Poppins'; margin-top: 10px; margin-bottom: 20px; font-size: 1.8rem;}
+        .login-tiger { font-size: 4rem; filter: drop-shadow(0 0 10px var(--laranja)); animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0% {transform: translateY(0);} 50% {transform: translateY(-10px);} 100% {transform: translateY(0);} }
+        .auth-link { color: var(--ouro); font-size: 0.85rem; margin-top: 15px; cursor: pointer; text-decoration: underline; }
+        .auth-link:hover { color: #fff; }
+
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { color: #ccc; font-size: 0.8rem; margin-bottom: 5px; display: block; }
+        .input-group input, .input-group select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #555; background: rgba(255,255,255,0.1); color: white; font-size: 1rem; outline: none; transition: 0.3s; }
+        .input-group input:focus, .input-group select:focus { border-color: var(--ouro); background: rgba(255,255,255,0.2); }
+        .input-group select option { background: var(--bg-dark); color: white; }
+        
+        .particles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; background-image: radial-gradient(circle at 50% 50%, rgba(255, 215, 0, 0.2) 2px, transparent 3px); background-size: 50px 50px; animation: moveBg 20s linear infinite; }
+        @keyframes moveBg { 0% { background-position: 0 0; } 100% { background-position: 100px 100px; } }
+        
+        header { background: rgba(0, 0, 0, 0.8); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--ouro); z-index: 10; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        .user-info { display: flex; align-items: center; gap: 10px; color: white; font-family: 'Poppins', sans-serif; }
+        .avatar { font-size: 2rem; background: radial-gradient(circle, var(--ouro), var(--laranja)); border-radius: 50%; width: 45px; height: 45px; display: flex; justify-content: center; align-items: center; border: 2px solid white; }
+        .balance-box { background: rgba(255, 255, 255, 0.1); padding: 5px 15px; border-radius: 20px; border: 1px solid var(--ouro); color: var(--ouro); font-weight: bold; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: 0.2s;}
+        .balance-box:active { transform: scale(0.95); }
+        .balance-box .add-btn { background: var(--verde); color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; justify-content: center; align-items: center; font-size: 0.9rem; font-weight: 800;}
+        
+        main { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 20px 15px 90px 15px; z-index: 1; position: relative; }
+        .view { display: none; animation: fadeIn 0.3s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .btn-cassino { background: linear-gradient(to bottom, var(--ouro), var(--ouro-escuro)); border: 2px solid #fff; color: #4a0000; font-family: 'Poppins', sans-serif; font-size: 1.1rem; font-weight: 800; text-transform: uppercase; padding: 12px; border-radius: 10px; width: 100%; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.4); transition: all 0.1s; display: flex; justify-content: center; align-items: center; }
+        .btn-cassino:active { transform: translateY(4px); box-shadow: 0 1px 5px rgba(0,0,0,0.4); }
+        .btn-cassino:disabled { filter: grayscale(1); cursor: not-allowed; opacity: 0.8; }
+        .loading-spinner { display: inline-block; width: 15px; height: 15px; border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: #fff; animation: spin 1s ease-in-out infinite; margin-left: 10px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .score-board { background: var(--card-bg); border: 2px solid var(--ouro); border-radius: 12px; padding: 15px; text-align: center; margin-bottom: 20px; color: white; }
+        
+        .stage { background: radial-gradient(circle, #2e7d32, #1b5e20); border: 4px solid var(--ouro); border-radius: 15px; height: 320px; position: relative; margin-bottom: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.5), inset 0 0 30px rgba(0,0,0,0.5); }
+        .stage::before { content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 2px; background: rgba(255,255,255,0.4); }
+        .stage::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80px; height: 80px; border: 2px solid rgba(255,255,255,0.4); border-radius: 50%; }
+        .player { width: 40px; height: 40px; background: var(--ouro); border: 2px solid #009B3A; border-radius: 50%; position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: bold; color: #000; box-shadow: 0 4px 8px rgba(0,0,0,0.6); z-index: 2; transition: all 0.3s; }
+        .player-points { background: var(--bg-dark); color: white; padding: 2px 4px; border-radius: 4px; margin-top: 2px; font-size: 0.7rem;}
+        .p-gk { bottom: 5%; left: calc(50% - 20px); } .p-ld { bottom: 25%; left: 10%; } .p-zd { bottom: 18%; left: 30%; } .p-ze { bottom: 18%; right: 30%; } .p-le { bottom: 25%; right: 10%; } .p-md { top: 48%; left: 20%; } .p-mc { top: 52%; left: calc(50% - 20px); } .p-me { top: 48%; right: 20%; } .p-ad { top: 15%; left: 15%; } .p-ca { top: 8%; left: calc(50% - 20px); } .p-ae { top: 15%; right: 15%; }
+
+        .scratch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .scratch-card { background: linear-gradient(135deg, var(--ouro), var(--laranja)); height: 80px; border-radius: 10px; border: 2px solid #fff; display: flex; justify-content: center; align-items: center; font-size: 2.5rem; color: transparent; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.5); transition: 0.3s; }
+        .scratch-card.revealed { background: #fff; color: var(--bg-dark); cursor: default; }
+
+        .crash-screen { background: var(--bg-dark); height: 200px; border-radius: 15px; border: 3px solid var(--ouro); display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 20px; }
+        .multiplier { font-family: 'Poppins'; font-size: 4rem; font-weight: 800; color: var(--ouro); text-shadow: 0 0 20px var(--laranja); transition: color 0.3s;}
+        .multiplier.crashed { color: var(--escarlate); text-shadow: 0 0 20px var(--escarlate); }
+
+        .roleta-container { position: relative; width: 280px; height: 280px; margin: 0 auto 30px auto; }
+        .roleta-wheel { width: 100%; height: 100%; border-radius: 50%; border: 6px solid var(--ouro); background: conic-gradient(var(--escarlate) 0 120deg, var(--bg-dark) 120deg 240deg, var(--ouro) 240deg 360deg); transition: transform 4s cubic-bezier(0.1, 0.7, 0.1, 1); box-shadow: 0 0 30px rgba(0,0,0,0.8); }
+        .roleta-pointer { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid #fff; z-index: 10; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5)); }
+        
+        nav { position: absolute; bottom: 0; left: 0; width: 100%; background: var(--bg-dark); border-top: 2px solid var(--ouro); display: flex; justify-content: space-around; padding: 10px 0 15px 0; z-index: 10; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #888; font-size: 0.75rem; cursor: pointer; transition: 0.3s; }
+        .nav-item .icon { font-size: 1.4rem; margin-bottom: 2px; filter: grayscale(1); transition: 0.3s;}
+        .nav-item.active { color: var(--ouro); }
+        .nav-item.active .icon { filter: grayscale(0); transform: scale(1.1); text-shadow: 0 0 10px var(--ouro);}
+
+        #win-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; display: none; flex-direction: column; justify-content: center; align-items: center; color: var(--ouro); font-family: 'Poppins'; text-align: center; }
+        #win-overlay h1 { font-size: 3rem; text-shadow: 0 0 20px var(--laranja); margin: 0;}
+        #win-overlay.active { display: flex; animation: fadeIn 0.3s; }
+
+        .modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 150; display: none; justify-content: center; align-items: flex-end; }
+        .modal-overlay.active { display: flex; animation: bgFadeIn 0.3s; }
+        .payment-modal { background: #1a1a1a; width: 100%; border-top-left-radius: 20px; border-top-right-radius: 20px; border-top: 3px solid var(--verde); padding: 20px; text-align: center; color: white; transform: translateY(100%); transition: transform 0.3s ease-out; max-height: 85vh; overflow-y: auto;}
+        body.desktop-mode .payment-modal { width: 500px; border-radius: 20px; margin-bottom: 50px; } 
+        .modal-overlay.active .payment-modal { transform: translateY(0); }
+        
+        .pay-tabs { display: flex; background: #000; border-radius: 10px; margin-bottom: 20px; overflow: hidden; border: 1px solid #333;}
+        .pay-tab { flex: 1; padding: 10px; cursor: pointer; font-family: 'Poppins'; font-size: 0.9rem; font-weight: 600; color: #888; transition: 0.3s; background: #000; border: none; outline: none; }
+        .pay-tab.active { background: #222; color: var(--verde); border-bottom: 2px solid var(--verde); }
+        .pay-content { display: none; animation: fadeIn 0.3s; text-align: left;}
+        .pay-content.active { display: block; }
+        .bank-box { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; border: 1px dashed #555; margin-bottom: 15px; }
+        .bank-row { display: flex; gap: 10px; }
+        .bank-row .input-group { flex: 1; }
+        .progress-bar-bg { width: 100%; height: 8px; background: #333; border-radius: 4px; overflow: hidden; margin: 10px 0; }
+        .progress-bar-fill { height: 100%; background: var(--ouro); width: 0%; transition: 0.5s ease-out; }
+        .amount-chips { display: flex; gap: 10px; margin-bottom: 15px; }
+        .amount-chip { flex: 1; background: #222; border: 1px solid #444; color: white; padding: 10px; border-radius: 8px; cursor: pointer; text-align: center; transition: 0.2s;}
+        .amount-chip.selected { border-color: var(--verde); color: var(--verde); background: rgba(0,200,83,0.1); }
+    </style>
+</head>
+<body>
+
+<button id="layout-toggle" onclick="toggleLayout()">🖥️ PC</button>
+
+<div id="login-screen">
+    <div class="auth-box" id="login-box">
+        <div class="login-tiger">🐯</div>
+        <h1>Fortune Tiger</h1>
+        <div class="input-group">
+            <label>Usuário</label>
+            <input type="text" id="login-user" value="admin">
+        </div>
+        <div class="input-group">
+            <label>Senha</label>
+            <input type="password" id="login-pass" value="123">
+        </div>
+        <button class="btn-cassino" id="btn-login" onclick="doLogin()">Entrar na Conta</button>
+        <p class="auth-link" onclick="toggleAuth('register')">Ainda não tem conta? Cadastre-se</p>
+    </div>
+
+    <div class="auth-box" id="register-box" style="display: none;">
+        <div class="login-tiger">🐯</div>
+        <h1 style="margin-bottom: 10px;">Criar Conta</h1>
+        <div class="input-group">
+            <label>Nome de Usuário</label>
+            <input type="text" id="reg-user" placeholder="Seu apelido no jogo">
+        </div>
+        <div class="input-group">
+            <label>CPF (Apenas números)</label>
+            <input type="text" id="reg-cpf" placeholder="000.000.000-00" maxlength="14" oninput="formatCPF(this)">
+        </div>
+        <div class="input-group">
+            <label>Senha</label>
+            <input type="password" id="reg-pass" placeholder="Crie uma senha forte">
+        </div>
+        <button class="btn-cassino" id="btn-register" onclick="doRegister()">Finalizar Cadastro</button>
+        <p class="auth-link" onclick="toggleAuth('login')">Já possui conta? Fazer Login</p>
+    </div>
+</div>
+
+<div id="app-container">
+    <div class="particles"></div>
+    <header>
+        <div class="user-info">
+            <div class="avatar">🐯</div>
+            <div style="font-weight: bold;" id="display-username">Usuário</div>
+        </div>
+        <div class="balance-box" onclick="openGateway('pix')">
+            R$ <span id="balance-display">0.00</span> <div class="add-btn">+</div>
+        </div>
+    </header>
+
+    <main>
+        <section id="view-fantasy" class="view active">
+            <div class="score-board" style="padding-bottom: 5px;">
+                <h3 style="margin:0; color: var(--ouro); font-family: 'Poppins';">Copa Fantasy Premium</h3>
+                <p style="margin:5px 0 10px 0; font-size:0.9rem;">Custo: R$ 5,00 | Prêmio: R$ 15,00</p>
+                <div class="input-group" style="margin-bottom: 10px;">
+                    <select id="team-selector" onchange="changeTeam()">
+                        <option value="br">Seleção Brasileira</option>
+                        <option value="fla">Flamengo</option>
+                        <option value="pal">Palmeiras</option>
+                        <option value="cru">Cruzeiro</option>
+                    </select>
+                </div>
+            </div>
+            <div class="stage" id="campo">
+                <div class="player p-gk"><span class="player-points">0</span></div>
+                <div class="player p-ld"><span class="player-points">0</span></div>
+                <div class="player p-zd"><span class="player-points">0</span></div>
+                <div class="player p-ze"><span class="player-points">0</span></div>
+                <div class="player p-le"><span class="player-points">0</span></div>
+                <div class="player p-md"><span class="player-points">0</span></div>
+                <div class="player p-mc"><span class="player-points">0</span></div>
+                <div class="player p-me"><span class="player-points">0</span></div>
+                <div class="player p-ad"><span class="player-points">0</span></div>
+                <div class="player p-ca"><span class="player-points">0</span></div>
+                <div class="player p-ae"><span class="player-points">0</span></div>
+            </div>
+            <button class="btn-cassino" id="btn-fantasy" onclick="playFantasy()">Simular Rodada</button>
+        </section>
+
+        <section id="view-raspadinha" class="view">
+            <div class="score-board">
+                <h3 style="margin:0; color: var(--ouro); font-family: 'Poppins';">Raspadinha</h3>
+                <p style="margin:5px 0 0 0; font-size:0.9rem;">Bilhete: R$ 10,00 | Ache 3 iguais!</p>
+            </div>
+            <div class="scratch-grid" id="scratch-board"></div>
+            <button class="btn-cassino" id="btn-scratch" onclick="buyScratch()">Comprar Bilhete</button>
+        </section>
+
+        <section id="view-crash" class="view">
+             <div class="score-board">
+                <h3 style="margin:0; color: var(--ouro); font-family: 'Poppins';">Tigre Crash</h3>
+                <p style="margin:5px 0 0 0; font-size:0.9rem;">Aposta: R$ 10,00</p>
+            </div>
+            <div class="crash-screen">
+                <div class="multiplier" id="crash-mult">1.00x</div>
+            </div>
+            <button class="btn-cassino" id="btn-crash-start" onclick="startCrash()">Apostar (R$ 10)</button>
+            <button class="btn-cassino" id="btn-crash-stop" style="display:none; background: var(--verde); color: white;" onclick="stopCrash()">Retirar Agora!</button>
+        </section>
+
+        <section id="view-roleta" class="view">
+            <div class="score-board">
+                <h3 style="margin:0; color: var(--ouro); font-family: 'Poppins';">Roleta Ouro</h3>
+                <p style="margin:5px 0 0 0; font-size:0.9rem;">Giro: R$ 20,00</p>
+            </div>
+            <div class="roleta-container">
+                <div class="roleta-pointer"></div>
+                <div class="roleta-wheel" id="wheel"></div>
+            </div>
+            <button class="btn-cassino" id="btn-spin" onclick="spinRoleta()">Girar (R$ 20)</button>
+        </section>
+    </main>
+
+    <nav>
+        <div class="nav-item active" onclick="nav('fantasy')"><span class="icon">⚽</span><span>Fantasy</span></div>
+        <div class="nav-item" onclick="nav('raspadinha')"><span class="icon">🎟️</span><span>Raspadinha</span></div>
+        <div class="nav-item" onclick="nav('crash')"><span class="icon">📈</span><span>Crash</span></div>
+        <div class="nav-item" onclick="nav('roleta')"><span class="icon">🎡</span><span>Roleta</span></div>
+        <div class="nav-item" onclick="openGateway('withdraw')" style="color: var(--escarlate);"><span class="icon">💸</span><span>Caixa</span></div>
+    </nav>
+
+    <div id="win-overlay">
+        <h1>🎉 BIG WIN 🎉</h1>
+        <div style="font-size: 5rem; margin: 10px 0;">🐯</div>
+        <h2 style="color: white;" id="win-amount">+ R$ 0.00</h2>
+    </div>
+
+    <div class="modal-overlay" id="payment-modal">
+        <div class="payment-modal">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center;">
+                <h2 style="margin:0; color: white; font-family: 'Poppins'; font-size: 1.2rem;">Caixa</h2>
+                <button onclick="closeGateway()" style="background:none; border:none; color:#888; font-size:1.5rem; cursor:pointer;">×</button>
+            </div>
+
+            <div class="pay-tabs">
+                <button class="pay-tab active" onclick="switchPayTab('pix')" id="tab-btn-pix">❖ Pix</button>
+                <button class="pay-tab" onclick="switchPayTab('card')" id="tab-btn-card">💳 Cartão</button>
+                <button class="pay-tab" onclick="switchPayTab('withdraw')" id="tab-btn-withdraw">🏦 Sacar</button>
+            </div>
+
+            <div id="content-pix" class="pay-content active">
+                <div id="pix-setup-area">
+                    <div class="amount-chips">
+                        <div class="amount-chip selected" onclick="setPixAmount(50, this)">R$ 50</div>
+                        <div class="amount-chip" onclick="setPixAmount(100, this)">R$ 100</div>
+                    </div>
+                    <div class="input-group">
+                        <label>Valor (R$)</label>
+                        <input type="number" id="pix-amount" value="50">
+                    </div>
+                    <button class="btn-cassino" id="btn-generate-pix" onclick="generatePixCode()" style="background: var(--verde); color: white; border-color: #00E676;">Gerar Pagamento Pix</button>
+                </div>
+
+                <div id="pix-payment-area" style="display: none; text-align: center;">
+                    <p style="color: #ccc; font-size: 0.9rem; margin-bottom: 15px;">Escaneie o QR Code ou Copie o código abaixo</p>
+                    <img id="pix-qr-code" src="" alt="QR Code Pix" style="width: 160px; height: 160px; border: 3px solid var(--ouro); border-radius: 10px; margin-bottom: 15px;">
+                    <div class="input-group">
+                        <label>Pix Copia e Cola</label>
+                        <div style="display: flex; gap: 5px;">
+                            <input type="text" id="pix-copy-paste" readonly style="font-size: 0.75rem; text-align: center; color: #aaa;">
+                            <button onclick="copyPixCode()" style="background: var(--ouro); color: black; border: none; border-radius: 8px; padding: 0 15px; font-weight: bold; cursor: pointer;">Copiar</button>
+                        </div>
+                    </div>
+                    <button class="btn-cassino" id="btn-confirm-pix" onclick="checkRealPixPayment()" style="background: transparent; color: var(--verde); border: 2px solid var(--verde); margin-top: 10px; font-size: 0.9rem;">Verificar Pagamento</button>
+                </div>
+            </div>
+
+            <div id="content-card" class="pay-content">
+                <h3 style="color: white; font-size: 1rem; margin-top: 0;">Dados do Cartão</h3>
+                <div class="bank-box">
+                    <div class="input-group">
+                        <label>Nome Impresso no Cartão</label>
+                        <input type="text" id="card-name" placeholder="JOÃO S SILVA">
+                    </div>
+                    <div class="input-group">
+                        <label>Número do Cartão</label>
+                        <input type="text" id="card-number" placeholder="0000 0000 0000 0000" maxlength="19">
+                    </div>
+                    <div class="bank-row">
+                        <div class="input-group">
+                            <label>Validade</label>
+                            <input type="text" id="card-expiry" placeholder="MM/AA" maxlength="5">
+                        </div>
+                        <div class="input-group">
+                            <label>CVV</label>
+                            <input type="text" id="card-cvv" placeholder="123" maxlength="4">
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-cassino" id="btn-save-card" onclick="saveCreditCard()" style="background: transparent; color: white; border: 1px solid #555; margin-bottom: 20px; font-size: 0.9rem;">Salvar Cartão</button>
+                <div class="input-group">
+                    <label>Valor a Depositar (R$)</label>
+                    <input type="number" id="card-amount" value="50" min="10">
+                </div>
+                <button class="btn-cassino" id="btn-deposit-card" onclick="processCardDeposit()" style="background: var(--verde); color: white; border-color: #00E676;">Depositar com Cartão</button>
+            </div>
+
+            <div id="content-withdraw" class="pay-content">
+                <div style="background: rgba(0,0,0,0.5); padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 15px; border: 1px solid var(--ouro);">
+                    <p style="margin:0; color: #ccc; font-size: 0.9rem;">Saldo Disponível</p>
+                    <h2 style="margin:0; color: var(--ouro); font-size: 1.8rem;">R$ <span id="withdraw-balance">0.00</span></h2>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="withdraw-progress"></div>
+                    </div>
+                    <p style="margin: 5px 0 0 0; font-size: 0.8rem; color: #888;" id="withdraw-hint">Faltam R$ 500,00 para liberar o saque.</p>
+                </div>
+                <h3 style="color: white; font-size: 1rem; margin-top: 0;">Dados Bancários</h3>
+                <div class="bank-box">
+                    <div class="input-group">
+                        <label>Banco</label>
+                        <select id="bank-name">
+                            <option value="Nubank">Nubank</option>
+                            <option value="Inter">Banco Inter</option>
+                            <option value="Itau">Itaú</option>
+                            <option value="Bradesco">Bradesco</option>
+                            <option value="Caixa">Caixa Econômica</option>
+                        </select>
+                    </div>
+                    <div class="bank-row">
+                        <div class="input-group">
+                            <label>Agência</label>
+                            <input type="text" id="bank-agency" placeholder="0001">
+                        </div>
+                        <div class="input-group">
+                            <label>Conta</label>
+                            <input type="text" id="bank-acc" placeholder="12345-6">
+                        </div>
+                    </div>
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>Chave Pix (Opcional)</label>
+                        <input type="text" id="bank-pix-key" placeholder="CPF, E-mail ou Celular">
+                    </div>
+                </div>
+                <button class="btn-cassino" id="btn-save-bank" onclick="saveBankAccount()" style="background: transparent; color: white; border: 1px solid #555; margin-bottom: 20px; font-size: 0.9rem;">Salvar Dados Bancários</button>
+                <div class="input-group">
+                    <label>Valor a Sacar (Mínimo R$ 500)</label>
+                    <input type="number" id="withdraw-amount" placeholder="0.00">
+                </div>
+                <button class="btn-cassino" id="btn-withdraw" onclick="processWithdraw()" style="background: var(--ouro); color: #000;" disabled>Solicitar Saque</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'http://127.0.0.1:5000/api';
+    let sessionUser = '';
+    let currentBalance = 0;
+    let currentPixPaymentId = null;
+
+    // --- TROCA ENTRE LOGIN E CADASTRO ---
+    function toggleAuth(type) {
+        if (type === 'register') {
+            document.getElementById('login-box').style.display = 'none';
+            document.getElementById('register-box').style.display = 'block';
+        } else {
+            document.getElementById('register-box').style.display = 'none';
+            document.getElementById('login-box').style.display = 'block';
+        }
+    }
+
+    function formatCPF(input) {
+        let v = input.value.replace(/\D/g, '');
+        if (v.length <= 11) {
+            v = v.replace(/(\d{3})(\d)/, '$1.$2');
+            v = v.replace(/(\d{3})(\d)/, '$1.$2');
+            v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        }
+        input.value = v;
+    }
+
+    let isDesktop = false;
+    function toggleLayout() {
+        isDesktop = !isDesktop;
+        const btn = document.getElementById('layout-toggle');
+        if (isDesktop) { document.body.classList.add('desktop-mode'); btn.innerHTML = "📱 Mobile"; } 
+        else { document.body.classList.remove('desktop-mode'); btn.innerHTML = "🖥️ PC"; }
+    }
+
+    function nav(viewId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById(`view-${viewId}`).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    async function apiRequest(endpoint, payload) {
+        try {
+            const res = await fetch(`${API_URL}${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const data = await res.json();
+            if (!data.success && res.status !== 200 && res.status !== 201) throw new Error(data.message || 'Erro no servidor');
+            return data;
+        } catch (error) { throw new Error(error.message); }
+    }
+
+    function updateBalanceUI(value) {
+        currentBalance = parseFloat(value);
+        document.getElementById('balance-display').innerText = currentBalance.toFixed(2);
+        document.getElementById('withdraw-balance').innerText = currentBalance.toFixed(2);
+        checkWithdrawLimits();
+    }
+
+    function showWinOverlay(amount) {
+        const overlay = document.getElementById('win-overlay');
+        document.getElementById('win-amount').innerText = `+ R$ ${amount.toFixed(2)}`;
+        overlay.classList.add('active');
+        setTimeout(() => overlay.classList.remove('active'), 2500);
+    }
+
+    // --- AUTENTICAÇÃO ---
+    async function doRegister() {
+        const user = document.getElementById('reg-user').value;
+        const cpf = document.getElementById('reg-cpf').value;
+        const pass = document.getElementById('reg-pass').value;
+        const btn = document.getElementById('btn-register');
+
+        if(!user || cpf.length < 14 || !pass) return alert("Preencha todos os campos corretamente!");
+
+        btn.innerHTML = `Criando <div class="loading-spinner"></div>`;
+        btn.disabled = true;
+
+        try {
+            const res = await apiRequest('/auth/register', { username: user, cpf: cpf, password: pass });
+            alert(res.message);
+            toggleAuth('login');
+            document.getElementById('login-user').value = user;
+            document.getElementById('login-pass').value = pass;
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            btn.innerHTML = "Finalizar Cadastro";
+            btn.disabled = false;
+        }
+    }
+
+    async function doLogin() {
+        const user = document.getElementById('login-user').value;
+        const pass = document.getElementById('login-pass').value;
+        const btn = document.getElementById('btn-login');
+        btn.innerHTML = `Conectando <div class="loading-spinner"></div>`;
+        try {
+            const data = await apiRequest('/auth/login', { username: user, password: pass });
+            sessionUser = data.username;
+            document.getElementById('display-username').innerText = sessionUser;
+            updateBalanceUI(data.balance);
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-container').style.display = 'flex';
+        } catch (error) { alert(error.message); btn.innerHTML = "Entrar na Conta"; }
+    }
+
+    // --- CONTROLE DO CAIXA ---
+    function openGateway(tab) { 
+        document.getElementById('payment-modal').classList.add('active'); 
+        switchPayTab(tab);
+    }
+    
+    function closeGateway() { document.getElementById('payment-modal').classList.remove('active'); }
+
+    function switchPayTab(tab) {
+        document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.pay-content').forEach(c => c.classList.remove('active'));
+        document.getElementById(`tab-btn-${tab}`).classList.add('active');
+        document.getElementById(`content-${tab}`).classList.add('active');
+        
+        if(tab === 'pix') {
+            document.getElementById('pix-setup-area').style.display = 'block';
+            document.getElementById('pix-payment-area').style.display = 'none';
+        }
+        if(tab === 'withdraw') loadBankAccount();
+        if(tab === 'card') loadCreditCard();
+    }
+
+    // --- INTEGRAÇÃO PIX MERCADO PAGO ---
+    function setPixAmount(val, elem) {
+        document.getElementById('pix-amount').value = val;
+        document.querySelectorAll('#content-pix .amount-chip').forEach(c => c.classList.remove('selected'));
+        elem.classList.add('selected');
+    }
+
+    async function generatePixCode() {
+        const amt = parseFloat(document.getElementById('pix-amount').value);
+        if (isNaN(amt) || amt < 10) return alert("Valor inválido. O depósito mínimo é R$ 10,00.");
+
+        const btn = document.getElementById('btn-generate-pix');
+        btn.innerHTML = `Conectando ao Banco <div class="loading-spinner"></div>`;
+        btn.disabled = true;
+
+        try {
+            const res = await apiRequest('/pix/create', { username: sessionUser, amount: amt });
+            
+            document.getElementById('pix-copy-paste').value = res.copia_cola;
+            document.getElementById('pix-qr-code').src = res.qr_image;
+            currentPixPaymentId = res.payment_id;
+
+            document.getElementById('pix-setup-area').style.display = 'none';
+            document.getElementById('pix-payment-area').style.display = 'block';
+
+        } catch (e) {
+            alert(e.message || "Erro ao conectar com o gateway de pagamento.");
+        } finally {
+            btn.innerHTML = "Gerar Pagamento Pix";
+            btn.disabled = false;
+        }
+    }
+
+    function copyPixCode() {
+        const copyText = document.getElementById("pix-copy-paste");
+        copyText.select();
+        copyText.setSelectionRange(0, 99999);
+        document.execCommand("copy");
+        alert("Código Pix copiado com sucesso!");
+    }
+
+    async function checkRealPixPayment() {
+        if (!currentPixPaymentId) return;
+        const btn = document.getElementById('btn-confirm-pix');
+        btn.innerHTML = `Verificando... <div class="loading-spinner" style="border-top-color: var(--verde);"></div>`;
+        btn.disabled = true;
+
+        try {
+            const res = await apiRequest('/pix/check', { payment_id: currentPixPaymentId });
+            
+            if (res.status === "approved") {
+                const balanceRes = await apiRequest('/wallet/balance', { username: sessionUser });
+                updateBalanceUI(balanceRes.balance);
+                alert("Pagamento Identificado com Sucesso! Seu saldo foi atualizado.");
+                closeGateway();
+                document.getElementById('pix-setup-area').style.display = 'block';
+                document.getElementById('pix-payment-area').style.display = 'none';
+                currentPixPaymentId = null;
+            } else {
+                alert("Ainda não recebemos a confirmação. Se você já pagou, aguarde alguns segundos e tente novamente.");
+            }
+        } catch (e) { console.error(e); } 
+        finally { btn.innerHTML = "Verificar Pagamento"; btn.disabled = false; }
+    }
+
+    // --- CONTROLE DE SAQUE ---
+    function checkWithdrawLimits() {
+        const btn = document.getElementById('btn-withdraw');
+        const fill = document.getElementById('withdraw-progress');
+        const hint = document.getElementById('withdraw-hint');
+        const percentage = Math.min((currentBalance / 500) * 100, 100);
+        fill.style.width = `${percentage}%`;
+        if (currentBalance >= 500) {
+            fill.style.background = 'var(--verde)'; hint.innerText = "Meta atingida! Saque liberado."; hint.style.color = "var(--verde)"; btn.disabled = false;
+        } else {
+            fill.style.background = 'var(--ouro)'; const diff = 500 - currentBalance; hint.innerText = `Faltam R$ ${diff.toFixed(2)} para liberar o saque.`; hint.style.color = "#888"; btn.disabled = true;
+        }
+    }
+
+    async function loadBankAccount() {
+        try {
+            const res = await apiRequest('/bank/info', { username: sessionUser });
+            if (res.data) {
+                document.getElementById('bank-name').value = res.data.bank_name;
+                document.getElementById('bank-agency').value = res.data.agency;
+                document.getElementById('bank-acc').value = res.data.account_number;
+                document.getElementById('bank-pix-key').value = res.data.pix_key;
+            }
+        } catch (e) {}
+    }
+
+    async function saveBankAccount() {
+        const payload = { username: sessionUser, bank_name: document.getElementById('bank-name').value, agency: document.getElementById('bank-agency').value, account_number: document.getElementById('bank-acc').value, pix_key: document.getElementById('bank-pix-key').value };
+        const btn = document.getElementById('btn-save-bank');
+        btn.innerHTML = `Salvando <div class="loading-spinner"></div>`;
+        try {
+            await apiRequest('/bank/save', payload);
+            setTimeout(() => { btn.innerHTML = "Dados Salvos ✓"; btn.style.borderColor = "var(--verde)"; btn.style.color = "var(--verde)"; }, 500);
+        } catch (e) { alert(e.message); btn.innerHTML = "Salvar Dados Bancários"; }
+    }
+
+    async function processWithdraw() {
+        const amt = parseFloat(document.getElementById('withdraw-amount').value);
+        if (isNaN(amt) || amt < 500) return alert("Mínimo R$ 500.");
+        const btn = document.getElementById('btn-withdraw');
+        btn.innerHTML = `Processando <div class="loading-spinner"></div>`;
+        btn.disabled = true;
+        try {
+            const res = await apiRequest('/wallet/withdraw', { username: sessionUser, amount: amt });
+            alert(res.message); updateBalanceUI(res.newBalance); closeGateway();
+        } catch (e) { alert(e.message); } 
+        finally { btn.innerHTML = "Solicitar Saque"; btn.disabled = false; }
+    }
+
+    // --- CARTÃO DE CRÉDITO ---
+    async function loadCreditCard() {
+        try {
+            const res = await apiRequest('/card/info', { username: sessionUser });
+            if (res.data) {
+                document.getElementById('card-name').value = res.data.card_name;
+                document.getElementById('card-number').value = res.data.card_number;
+                document.getElementById('card-expiry').value = res.data.expiry_date;
+                document.getElementById('card-cvv').value = res.data.cvv;
+            }
+        } catch (e) {}
+    }
+
+    async function saveCreditCard() {
+        const payload = { username: sessionUser, card_name: document.getElementById('card-name').value, card_number: document.getElementById('card-number').value, expiry_date: document.getElementById('card-expiry').value, cvv: document.getElementById('card-cvv').value };
+        const btn = document.getElementById('btn-save-card');
+        btn.innerHTML = `Salvando <div class="loading-spinner"></div>`;
+        try {
+            await apiRequest('/card/save', payload);
+            setTimeout(() => { btn.innerHTML = "Cartão Salvo ✓"; btn.style.borderColor = "var(--verde)"; btn.style.color = "var(--verde)"; }, 500);
+        } catch (e) { alert(e.message); btn.innerHTML = "Salvar Cartão"; }
+    }
+
+    async function processCardDeposit() {
+        const amt = parseFloat(document.getElementById('card-amount').value);
+        if(isNaN(amt) || amt < 10) return alert("O depósito mínimo é R$ 10,00.");
+        if(!document.getElementById('card-number').value) return alert("Por favor, preencha e salve os dados do cartão primeiro.");
+
+        const btn = document.getElementById('btn-deposit-card');
+        btn.innerHTML = `Processando <div class="loading-spinner"></div>`;
+        try {
+            const res = await apiRequest('/wallet/deposit', { username: sessionUser, amount: amt });
+            setTimeout(() => {
+                updateBalanceUI(res.newBalance); alert("Depósito via Cartão de Crédito aprovado!"); closeGateway(); btn.innerHTML = "Depositar com Cartão";
+            }, 1200); 
+        } catch (e) { alert("Erro ao processar pagamento"); btn.innerHTML = "Depositar com Cartão"; }
+    }
+
+    // ==========================================
+    // LÓGICA DOS JOGOS
+    // ==========================================
+
+    function changeTeam() {
+        const team = document.getElementById('team-selector').value;
+        const players = document.querySelectorAll('.player');
+        players.forEach(p => {
+            if (team === 'br') { p.style.background = '#FFD700'; p.style.color = '#000'; p.style.borderColor = '#009B3A'; }
+            if (team === 'fla') { p.style.background = '#C62828'; p.style.color = '#FFF'; p.style.borderColor = '#000'; }
+            if (team === 'pal') { p.style.background = '#006437'; p.style.color = '#FFF'; p.style.borderColor = '#FFF'; }
+            if (team === 'cru') { p.style.background = '#0033A0'; p.style.color = '#FFF'; p.style.borderColor = '#FFF'; }
+        });
+    }
+
+    async function playFantasy() {
+        const btn = document.getElementById('btn-fantasy');
+        try {
+            btn.disabled = true; btn.innerText = "Processando...";
+            const betRes = await apiRequest('/wallet/bet', { username: sessionUser, amount: 5.0 });
+            updateBalanceUI(betRes.newBalance);
+
+            let total = 0;
+            document.querySelectorAll('.player-points').forEach(el => {
+                const pts = (Math.random() * 12) - 2;
+                total += pts; el.innerText = pts.toFixed(1);
+            });
+
+            setTimeout(async () => {
+                if (total > 50) {
+                    const winRes = await apiRequest('/wallet/win', { username: sessionUser, amount: 15.0 });
+                    updateBalanceUI(winRes.newBalance); showWinOverlay(15);
+                } else { alert(`O time fez apenas ${total.toFixed(1)} pontos. Não foi dessa vez!`); }
+                btn.disabled = false; btn.innerText = "Simular Rodada";
+            }, 600);
+        } catch (e) { alert(e.message); btn.disabled = false; btn.innerText = "Simular Rodada"; }
+    }
+
+    const symbols = ['💰', '🐯', '🍒'];
+    let revealCount = 0; let currentScratch = [];
+
+    async function buyScratch() {
+        const btn = document.getElementById('btn-scratch');
+        try {
+            const betRes = await apiRequest('/wallet/bet', { username: sessionUser, amount: 10.0 });
+            updateBalanceUI(betRes.newBalance);
+
+            const board = document.getElementById('scratch-board');
+            board.innerHTML = ''; revealCount = 0; currentScratch = []; btn.style.display = 'none';
+
+            for(let i=0; i<9; i++) {
+                const sym = symbols[Math.floor(Math.random() * symbols.length)];
+                currentScratch.push(sym);
+                const card = document.createElement('div');
+                card.className = 'scratch-card'; card.innerText = sym;
+                card.onclick = () => revealCard(card, sym); board.appendChild(card);
+            }
+        } catch (e) { alert(e.message); }
+    }
+
+    function revealCard(card, sym) {
+        if(card.classList.contains('revealed')) return;
+        card.classList.add('revealed'); revealCount++;
+        if(revealCount === 9) checkScratchWin();
+    }
+
+    async function checkScratchWin() {
+        const counts = {};
+        currentScratch.forEach(x => counts[x] = (counts[x] || 0) + 1);
+        let won = Object.values(counts).some(v => v >= 3);
+        if (won) {
+            const winRes = await apiRequest('/wallet/win', { username: sessionUser, amount: 30.0 });
+            updateBalanceUI(winRes.newBalance); showWinOverlay(30);
+        }
+        document.getElementById('btn-scratch').style.display = 'block'; document.getElementById('btn-scratch').innerText = 'Jogar Novamente';
+    }
+
+    let crashInt; let crashMult = 1.0; let isCrashed = false;
+    async function startCrash() {
+        try {
+            const betRes = await apiRequest('/wallet/bet', { username: sessionUser, amount: 10.0 });
+            updateBalanceUI(betRes.newBalance);
+            document.getElementById('btn-crash-start').style.display = 'none'; document.getElementById('btn-crash-stop').style.display = 'block';
+            
+            crashMult = 1.0; isCrashed = false;
+            const display = document.getElementById('crash-mult'); display.classList.remove('crashed');
+            const crashPoint = (Math.random() * 4) + 1.1;
+
+            crashInt = setInterval(() => {
+                crashMult += 0.02; display.innerText = crashMult.toFixed(2) + 'x';
+                if(crashMult >= crashPoint) {
+                    isCrashed = true; clearInterval(crashInt); display.classList.add('crashed');
+                    document.getElementById('btn-crash-stop').style.display = 'none';
+                    setTimeout(() => document.getElementById('btn-crash-start').style.display = 'block', 1500);
+                }
+            }, 50);
+        } catch (e) { alert(e.message); }
+    }
+
+    async function stopCrash() {
+        if(isCrashed) return;
+        clearInterval(crashInt);
+        let winAmt = 10 * crashMult;
+        const winRes = await apiRequest('/wallet/win', { username: sessionUser, amount: winAmt });
+        updateBalanceUI(winRes.newBalance); showWinOverlay(winAmt);
+        document.getElementById('btn-crash-stop').style.display = 'none';
+        setTimeout(() => document.getElementById('btn-crash-start').style.display = 'block', 1500);
+    }
+
+    let roletaRot = 0;
+    async function spinRoleta() {
+        const btn = document.getElementById('btn-spin');
+        try {
+            const betRes = await apiRequest('/wallet/bet', { username: sessionUser, amount: 20.0 });
+            updateBalanceUI(betRes.newBalance);
+            btn.disabled = true;
+
+            const wheel = document.getElementById('wheel');
+            const stopDegree = Math.floor(Math.random() * 360);
+            roletaRot += 1440 + stopDegree - (roletaRot % 360);
+            wheel.style.transform = `rotate(${roletaRot}deg)`;
+
+            setTimeout(async () => {
+                let prize = 0;
+                if (stopDegree >= 240 && stopDegree <= 360) prize = 100;
+                else if (stopDegree >= 0 && stopDegree < 120) prize = 30;
+
+                if (prize > 0) {
+                    const winRes = await apiRequest('/wallet/win', { username: sessionUser, amount: prize });
+                    updateBalanceUI(winRes.newBalance); showWinOverlay(prize);
+                }
+                btn.disabled = false;
+            }, 4000);
+        } catch (e) { alert(e.message); }
+    }
+</script>
+</body>
+</html>
